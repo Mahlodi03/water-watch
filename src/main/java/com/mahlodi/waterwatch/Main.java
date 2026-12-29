@@ -2,7 +2,11 @@ package com.mahlodi.waterwatch;
 
 import java.io.IOException;                // ⭐ NEW
 import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Map;
 import java.util.Scanner;
+
+
 
 public class Main {
     private static final Scanner scanner = new Scanner(System.in);
@@ -20,13 +24,15 @@ public class Main {
             System.out.println("2. View all reports");
             System.out.println("3. Quit");
             System.out.println("4. View critical reports only");
-            int choice = readNumber("Choose an option:", 1, 4);
+            System.out.println("5. Worse-hit areas");
+            int choice = readNumber("Choose an option:", 1, 5);
 
             switch (choice) {
                 case 1 -> addReport();
                 case 2 -> showReports();
                 case 3 -> running = false;
                 case 4 -> showCriticalReports();
+                case 5 -> showWorstHitAreas();
             }
         }
         System.out.println("Goodbye! Stay safe and save water.");
@@ -55,26 +61,29 @@ public class Main {
             System.out.println("No reports yet.");
             return;
         }
-        for (OutageReport report : book.all()) {
-            System.out.println(report.area() + " | " + report.problem()
-                    + " | " + report.hoursSoFar() + "h | " + report.severity());
-        }
+        book.all().forEach(report -> System.out.println(report.summary()));
     }
-
     private static void showCriticalReports() {
-        boolean found = false;
-        for (OutageReport report : book.all()) {
-            if (report.isCritical()) {
-                System.out.println(report.area() + " | " + report.problem()
-                        + " | " + report.hoursSoFar() + "h | " + report.severity());
-                found = true;
+        List<OutageReport> critical = book.critical();
+            if (critical.isEmpty()) {
+                System.out.println("No critical reports.");
+                return;
             }
+        critical.forEach(report -> System.out.println(report.summary()));
         }
-        if (!found) {
-            System.out.println("No critical reports.");
-        }
-    }
 
+        private static void showWorstHitAreas() {
+            if (book.size() ==0) {
+                System.out.println("No reports yet.");
+                return;
+            }
+            System.out.println("Worst-hit areas");
+            int rank = 1;
+            for(Map.Entry<String, Long> entry : book.worstHitAreas(5)) {
+                System.out.println(rank + ": " + entry.getKey() + " - " + entry.getValue());
+                rank++;
+            }
+    }
 
     private static void loadReports() {
         try {

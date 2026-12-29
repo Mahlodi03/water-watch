@@ -22,4 +22,7 @@ public record OutageReport(String area, ProblemType problem, LocalDateTime start
     public boolean isCritical() {
         return severity().toString().equals("CRITICAL");
     }
+    public String summary(){
+        return area + " | " + problem + " | " + hoursSoFar() + " | " + severity();
+     }
 }
